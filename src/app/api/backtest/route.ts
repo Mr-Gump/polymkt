@@ -4,6 +4,7 @@ import { runBacktest } from "@/lib/backtest/engine";
 import { STRATEGIES, type StrategyId } from "@/lib/backtest/strategies";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET() {
   return NextResponse.json({ strategies: STRATEGIES });

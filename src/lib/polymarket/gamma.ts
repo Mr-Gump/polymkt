@@ -1,4 +1,5 @@
 import { GAMMA_API, parseJsonArray } from "./config";
+import { clampInt, fetchJson } from "./http";
 import type { GammaMarket } from "./types";
 
 export type ListMarketsParams = {
@@ -66,18 +67,16 @@ async function gammaGet<T>(path: string, params: Record<string, string | number 
     if (value === undefined) continue;
     url.searchParams.set(key, String(value));
   }
-  const res = await fetch(url, { next: { revalidate: 30 } });
-  if (!res.ok) {
-    throw new Error(`Gamma ${path} failed: ${res.status}`);
-  }
-  return res.json() as Promise<T>;
+  return fetchJson<T>(url, { timeoutMs: 12_000, revalidate: 30 });
 }
 
 export async function listMarkets(params: ListMarketsParams = {}): Promise<NormalizedMarket[]> {
+  const limit = clampInt(params.limit ?? 24, 24, 1, 40);
+  const offset = clampInt(params.offset ?? 0, 0, 0, 500);
   const markets = await gammaGet<GammaMarket[]>("/markets", {
     closed: params.closed ?? false,
-    limit: params.limit ?? 24,
-    offset: params.offset ?? 0,
+    limit,
+    offset,
     order: params.order ?? "volume24hr",
     ascending: params.ascending ?? false,
   });
@@ -105,7 +104,11 @@ export async function getMarketById(id: string): Promise<NormalizedMarket | null
 }
 
 export async function getMarketBySlug(slug: string): Promise<NormalizedMarket | null> {
-  const markets = await gammaGet<GammaMarket[]>("/markets", { slug, closed: "any" as unknown as boolean });
-  if (!markets?.length) return null;
-  return normalize(markets[0]);
+  try {
+    const markets = await gammaGet<GammaMarket[]>("/markets", { slug, closed: "any" as unknown as boolean });
+    if (!markets?.length) return null;
+    return normalize(markets[0]);
+  } catch {
+    return null;
+  }
 }
