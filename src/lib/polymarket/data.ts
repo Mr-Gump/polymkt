@@ -1,4 +1,5 @@
 import { DATA_API } from "./config";
+import { clampInt, fetchJson } from "./http";
 import type { ActivityItem, LeaderboardEntry, Position } from "./types";
 
 type Envelope<T> = {
@@ -18,11 +19,7 @@ async function dataGet<T>(path: string, params: Record<string, string | number |
     if (value === undefined || value === "") continue;
     full.searchParams.set(key, String(value));
   }
-  const res = await fetch(full, { next: { revalidate: 20 } });
-  if (!res.ok) {
-    throw new Error(`Data API ${path} failed: ${res.status}`);
-  }
-  return res.json() as Promise<T>;
+  return fetchJson<T>(full, { timeoutMs: 12_000, revalidate: 20 });
 }
 
 export async function getLeaderboard(params: {
@@ -35,7 +32,7 @@ export async function getLeaderboard(params: {
     time_period: params.timePeriod ?? "week",
     sort_by: params.sortBy ?? "PNL",
     category: params.category ?? "overall",
-    limit: params.limit ?? 25,
+    limit: clampInt(params.limit ?? 25, 25, 1, 50),
   });
   return {
     entries: payload.data ?? [],
@@ -47,7 +44,7 @@ export async function getPositions(user: string, status: string = "OPEN", limit 
   const payload = await dataGet<Envelope<Position[]>>("/positions", {
     user,
     status,
-    limit,
+    limit: clampInt(limit, 50, 1, 100),
   });
   return payload.data ?? [];
 }
@@ -55,7 +52,7 @@ export async function getPositions(user: string, status: string = "OPEN", limit 
 export async function getActivity(user: string, limit = 50, type?: string): Promise<ActivityItem[]> {
   const payload = await dataGet<Envelope<ActivityItem[]>>("/activity", {
     user,
-    limit,
+    limit: clampInt(limit, 50, 1, 100),
     type,
   });
   return payload.data ?? [];
@@ -69,7 +66,7 @@ export async function getTrades(params: {
   const payload = await dataGet<Envelope<ActivityItem[]>>("/trades", {
     user: params.user,
     condition: params.condition,
-    limit: params.limit ?? 50,
+    limit: clampInt(params.limit ?? 50, 50, 1, 100),
   });
   return payload.data ?? [];
 }

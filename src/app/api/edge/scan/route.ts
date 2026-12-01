@@ -3,13 +3,15 @@ import { listMarkets } from "@/lib/polymarket/gamma";
 import { getBestBidAsk } from "@/lib/polymarket/clob";
 import { getTokenFeeRate } from "@/lib/polymarket/fees-api";
 import { completeSetNetAfterFees } from "@/lib/research/fees";
+import { clampInt } from "@/lib/polymarket/http";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = req.nextUrl;
-    const limit = Math.min(Number(searchParams.get("limit") ?? 20), 40);
+    const limit = clampInt(searchParams.get("limit"), 12, 1, 20);
     const excludeNegRisk = searchParams.get("excludeNegRisk") === "true";
     const size = Number(searchParams.get("size") ?? 100);
     const minNet = Number(searchParams.get("minNet") ?? -1e9);

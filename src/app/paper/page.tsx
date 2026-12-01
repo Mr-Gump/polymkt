@@ -36,6 +36,7 @@ type AccountPayload = {
     }>;
   };
   liveTradingReady: boolean;
+  walletConfigured?: boolean;
   wallet: string | null;
 };
 
@@ -84,7 +85,8 @@ export default function PaperPage() {
           <h1>纸上执行</h1>
           <p>
             立即买入按 ask、卖出按 bid，并计入教学费用；可在观察台下单时加延迟滑点。
-            实盘凭证：{data?.liveTradingReady ? "已就绪" : "研究阶段无需私钥"}。
+            实盘凭证：{data?.liveTradingReady ? "已就绪" : "研究阶段无需私钥"}
+            {data?.walletConfigured ? "（已配置钱包）" : ""}。
           </p>
         </div>
         <div className="toolbar">

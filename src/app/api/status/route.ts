@@ -9,11 +9,10 @@ export async function GET() {
     ok: true,
     time: new Date().toISOString(),
     credentials: {
-      predictionAddress: creds.address ? `${creds.address.slice(0, 6)}…${creds.address.slice(-4)}` : null,
-      predictionApiKey: Boolean(creds.apiKey),
+      predictionConfigured: Boolean(creds.apiKey && creds.address),
       liveTradingReady: creds.canSignL2,
-      builderConfigured: Boolean(creds.builderKey && creds.builderAddress),
+      builderConfigured: Boolean(creds.builderKey && creds.builderAddress && creds.builderSecret),
     },
-    modules: ["markets", "traders", "paper", "backtest", "copy"],
+    modules: ["guide", "observe", "edge", "journal", "paper", "validate", "signals"],
   });
 }

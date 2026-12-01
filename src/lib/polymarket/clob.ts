@@ -1,4 +1,5 @@
 import { CLOB_API } from "./config";
+import { fetchJson } from "./http";
 import type { OrderBook, PricePoint } from "./types";
 
 async function clobGet<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
@@ -7,17 +8,7 @@ async function clobGet<T>(path: string, params: Record<string, string | number |
     if (value === undefined) continue;
     url.searchParams.set(key, String(value));
   }
-  const res = await fetch(url, {
-    next: { revalidate: 15 },
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "PolymktResearchDesk/0.1",
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`CLOB ${path} failed: ${res.status}`);
-  }
-  return res.json() as Promise<T>;
+  return fetchJson<T>(url, { timeoutMs: 10_000, revalidate: 15 });
 }
 
 export async function getOrderBook(tokenId: string): Promise<OrderBook> {
@@ -35,7 +26,6 @@ export async function getPrice(tokenId: string, side: "BUY" | "SELL" = "BUY"): P
 export async function getBestBidAsk(tokenId: string): Promise<{ bid: number | null; ask: number | null; mid: number | null }> {
   try {
     const book = await getOrderBook(tokenId);
-    // CLOB may return levels unsorted for "best"; always take max bid / min ask.
     const bidPrices = (book.bids ?? []).map((l) => Number(l.price)).filter((n) => Number.isFinite(n));
     const askPrices = (book.asks ?? []).map((l) => Number(l.price)).filter((n) => Number.isFinite(n));
     const bidOk = bidPrices.length ? Math.max(...bidPrices) : null;
@@ -53,21 +43,14 @@ export async function getBestBidAsk(tokenId: string): Promise<{ bid: number | nu
 }
 
 export async function getMidPrice(tokenId: string): Promise<number | null> {
+  const quote = await getBestBidAsk(tokenId);
+  if (quote.mid != null) return quote.mid;
   try {
     const [bid, ask] = await Promise.all([getPrice(tokenId, "BUY"), getPrice(tokenId, "SELL")]);
     if (!Number.isFinite(bid) || !Number.isFinite(ask)) return null;
     return (bid + ask) / 2;
   } catch {
-    try {
-      const book = await getOrderBook(tokenId);
-      const bid = Number(book.bids?.[0]?.price);
-      const ask = Number(book.asks?.[0]?.price);
-      if (Number.isFinite(bid) && Number.isFinite(ask)) return (bid + ask) / 2;
-      if (Number.isFinite(Number(book.last_trade_price))) return Number(book.last_trade_price);
-      return null;
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 

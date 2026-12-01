@@ -4,7 +4,14 @@ import { createJournal, deleteJournal, listJournal, updateJournal } from "@/lib/
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ entries: listJournal() });
+  try {
+    return NextResponse.json({ entries: listJournal() });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "账本加载失败", entries: [] },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {

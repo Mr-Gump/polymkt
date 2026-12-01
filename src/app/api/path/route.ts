@@ -4,7 +4,14 @@ import { getPath, resetPath, togglePathTask, updatePathMeta } from "@/lib/store/
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(getPath());
+  try {
+    return NextResponse.json(getPath());
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "路径加载失败", tasks: [] },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
