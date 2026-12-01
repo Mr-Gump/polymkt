@@ -9,26 +9,26 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const side = String(body.side ?? "BUY").toUpperCase() as PaperSide;
     if (side !== "BUY" && side !== "SELL") {
-      return NextResponse.json({ error: "side must be BUY or SELL" }, { status: 400 });
+      return NextResponse.json({ error: "方向必须是 BUY 或 SELL" }, { status: 400 });
     }
 
     const tokenId = String(body.tokenId ?? "");
     if (!tokenId) {
-      return NextResponse.json({ error: "tokenId required" }, { status: 400 });
+      return NextResponse.json({ error: "需要 tokenId" }, { status: 400 });
     }
 
     let price = Number(body.price);
     if (!Number.isFinite(price)) {
       const mid = await getMidPrice(tokenId);
       if (mid == null) {
-        return NextResponse.json({ error: "Unable to price token" }, { status: 502 });
+        return NextResponse.json({ error: "无法获取代币价格" }, { status: 502 });
       }
       price = mid;
     }
 
     const result = placePaperOrder({
       marketId: String(body.marketId ?? ""),
-      question: String(body.question ?? "Unknown market"),
+      question: String(body.question ?? "未知市场"),
       tokenId,
       outcome: String(body.outcome ?? "Yes"),
       side,
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result);
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Order failed" },
+      { error: error instanceof Error ? error.message : "下单失败" },
       { status: 400 },
     );
   }

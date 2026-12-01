@@ -74,7 +74,7 @@ export default function BacktestPage() {
 
   const run = () => {
     if (!selectedMarket?.tokenIds?.[outcomeIdx]) {
-      setError("Selected market has no token id");
+      setError("所选市场没有可用的 token id");
       return;
     }
     startTransition(async () => {
@@ -91,11 +91,11 @@ export default function BacktestPage() {
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Backtest failed");
+        if (!res.ok) throw new Error(data.error || "回测失败");
         setResult(data.result);
         setPoints(data.points ?? 0);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Backtest failed");
+        setError(err instanceof Error ? err.message : "回测失败");
       }
     });
   };
@@ -104,8 +104,8 @@ export default function BacktestPage() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h1>Backtest</h1>
-          <p>Replay CLOB price history with built-in strategies. Results are research-only.</p>
+          <h1>回测</h1>
+          <p>用内置策略回放 CLOB 价格历史。结果仅供研究，不代表实盘表现。</p>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export default function BacktestPage() {
         <section className="panel panel-pad stack">
           <div className="form-grid">
             <label>
-              Strategy
+              策略
               <select className="select" value={strategyId} onChange={(e) => setStrategyId(e.target.value)}>
                 {strategies.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -125,7 +125,7 @@ export default function BacktestPage() {
             <p className="muted" style={{ margin: 0 }}>{selectedStrategy?.description}</p>
 
             <label>
-              Market
+              市场
               <select className="select" value={marketId} onChange={(e) => { setMarketId(e.target.value); setOutcomeIdx(0); }}>
                 {markets.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -136,7 +136,7 @@ export default function BacktestPage() {
             </label>
 
             <label>
-              Outcome token
+              结果代币
               <select className="select" value={outcomeIdx} onChange={(e) => setOutcomeIdx(Number(e.target.value))}>
                 {(selectedMarket?.outcomes ?? ["Yes", "No"]).map((o, i) => (
                   <option key={o} value={i}>
@@ -147,12 +147,12 @@ export default function BacktestPage() {
             </label>
 
             <label>
-              History window
+              历史窗口
               <select className="select" value={interval} onChange={(e) => setInterval(e.target.value)}>
-                <option value="1d">1 day</option>
-                <option value="1w">1 week</option>
-                <option value="1m">1 month</option>
-                <option value="max">Max</option>
+                <option value="1d">1 天</option>
+                <option value="1w">1 周</option>
+                <option value="1m">1 月</option>
+                <option value="max">最大</option>
               </select>
             </label>
 
@@ -173,7 +173,7 @@ export default function BacktestPage() {
           </div>
 
           <button className="btn btn-accent" type="button" onClick={run} disabled={pending}>
-            {pending ? "Running…" : "Run backtest"}
+            {pending ? "运行中…" : "开始回测"}
           </button>
           {error ? <div className="error">{error}</div> : null}
         </section>
@@ -182,30 +182,30 @@ export default function BacktestPage() {
           {result ? (
             <>
               <div className="stats">
-                <Stat label="Return" value={formatPct(result.totalReturn)} tone={result.totalReturn >= 0 ? "up" : "down"} />
-                <Stat label="Equity" value={formatUsd(result.endingEquity)} />
-                <Stat label="Max DD" value={formatPct(result.maxDrawdown)} tone="down" />
-                <Stat label="Trades" value={String(result.tradeCount)} hint={`Win ${formatPct(result.winRate)} · ${points} bars`} />
+                <Stat label="收益率" value={formatPct(result.totalReturn)} tone={result.totalReturn >= 0 ? "up" : "down"} />
+                <Stat label="期末权益" value={formatUsd(result.endingEquity)} />
+                <Stat label="最大回撤" value={formatPct(result.maxDrawdown)} tone="down" />
+                <Stat label="成交次数" value={String(result.tradeCount)} hint={`胜率 ${formatPct(result.winRate)} · ${points} 根K`} />
               </div>
               <div className="panel panel-pad">
-                <div className="brand__tag" style={{ marginBottom: 8 }}>Equity curve</div>
+                <div className="brand__tag" style={{ marginBottom: 8 }}>权益曲线</div>
                 <Sparkline points={result.equityCurve} height={160} />
               </div>
               <div className="panel table-wrap">
                 <table className="data">
                   <thead>
                     <tr>
-                      <th>Time</th>
-                      <th>Side</th>
-                      <th>Price</th>
-                      <th>Size</th>
+                      <th>时间</th>
+                      <th>方向</th>
+                      <th>价格</th>
+                      <th>数量</th>
                     </tr>
                   </thead>
                   <tbody>
                     {result.trades.slice(0, 40).map((t, i) => (
                       <tr key={i}>
-                        <td>{new Date(t.t * 1000).toLocaleString("en-SG", { timeZone: "Asia/Singapore" })}</td>
-                        <td>{t.side}</td>
+                        <td>{new Date(t.t * 1000).toLocaleString("zh-CN", { timeZone: "Asia/Singapore" })}</td>
+                        <td>{t.side === "BUY" ? "买入" : t.side === "SELL" ? "卖出" : t.side}</td>
                         <td>{formatUsd(t.price, 3)}</td>
                         <td>{t.size.toFixed(2)}</td>
                       </tr>
@@ -215,7 +215,7 @@ export default function BacktestPage() {
               </div>
             </>
           ) : (
-            <div className="panel empty">Run a strategy to see equity, drawdown and fills.</div>
+            <div className="panel empty">运行策略后可查看权益、回撤与成交明细。</div>
           )}
         </section>
       </div>

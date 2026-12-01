@@ -37,6 +37,12 @@ type AccountPayload = {
   wallet: string | null;
 };
 
+const SOURCE_LABEL: Record<string, string> = {
+  manual: "手动",
+  copy: "跟单",
+  backtest: "回测",
+};
+
 export default function PaperPage() {
   const [data, setData] = useState<AccountPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,10 +54,10 @@ export default function PaperPage() {
       try {
         const res = await fetch("/api/paper/account");
         const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Failed");
+        if (!res.ok) throw new Error(json.error || "加载失败");
         setData(json);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load paper account");
+        setError(err instanceof Error ? err.message : "模拟账户加载失败");
       }
     });
   };
@@ -79,19 +85,19 @@ export default function PaperPage() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h1>Paper desk</h1>
+          <h1>模拟盘</h1>
           <p>
-            Simulated book filled at CLOB mid. Live trading credentials{" "}
-            {data?.liveTradingReady ? "are ready" : "are not fully configured yet"}
-            {data?.wallet ? ` (${data.wallet.slice(0, 6)}…)` : ""}.
+            按 CLOB 中间价成交的模拟账户。实盘凭证状态：
+            {data?.liveTradingReady ? "已就绪" : "尚未完整配置"}
+            {data?.wallet ? `（${data.wallet.slice(0, 6)}…）` : ""}。
           </p>
         </div>
         <div className="toolbar">
           <button className="btn btn-ghost" type="button" onClick={load} disabled={pending}>
-            Refresh
+            刷新
           </button>
           <button className="btn btn-primary" type="button" onClick={reset} disabled={pending}>
-            Reset $10k
+            重置为 $10k
           </button>
         </div>
       </div>
@@ -99,26 +105,26 @@ export default function PaperPage() {
       {error ? <div className="error">{error}</div> : null}
 
       <div className="stats" style={{ marginBottom: "1.2rem" }}>
-        <Stat label="Equity" value={formatUsd(equity)} tone={ret >= 0 ? "up" : "down"} />
-        <Stat label="Cash" value={formatUsd(data?.account.cash ?? 0)} />
-        <Stat label="Unrealized" value={formatUsd(data?.mtm.unrealized ?? 0)} tone={(data?.mtm.unrealized ?? 0) >= 0 ? "up" : "down"} />
-        <Stat label="Return" value={formatPct(ret)} tone={ret >= 0 ? "up" : "down"} />
+        <Stat label="权益" value={formatUsd(equity)} tone={ret >= 0 ? "up" : "down"} />
+        <Stat label="现金" value={formatUsd(data?.account.cash ?? 0)} />
+        <Stat label="浮动盈亏" value={formatUsd(data?.mtm.unrealized ?? 0)} tone={(data?.mtm.unrealized ?? 0) >= 0 ? "up" : "down"} />
+        <Stat label="收益率" value={formatPct(ret)} tone={ret >= 0 ? "up" : "down"} />
       </div>
 
       <div className="split">
         <section className="panel table-wrap">
           <div className="panel-pad" style={{ borderBottom: "1px solid var(--line)" }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>Positions</h2>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>持仓</h2>
           </div>
           <table className="data">
             <thead>
               <tr>
-                <th>Market</th>
-                <th>Size</th>
-                <th>Avg</th>
-                <th>Mark</th>
-                <th>Value</th>
-                <th>uPnL</th>
+                <th>市场</th>
+                <th>数量</th>
+                <th>均价</th>
+                <th>现价</th>
+                <th>市值</th>
+                <th>浮动盈亏</th>
               </tr>
             </thead>
             <tbody>
@@ -137,29 +143,29 @@ export default function PaperPage() {
               ))}
             </tbody>
           </table>
-          {!data?.mtm.positions.length ? <div className="empty">Flat. Open markets to place paper orders.</div> : null}
+          {!data?.mtm.positions.length ? <div className="empty">空仓。去「市场」页下模拟单。</div> : null}
         </section>
 
         <section className="panel table-wrap">
           <div className="panel-pad" style={{ borderBottom: "1px solid var(--line)" }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>Order blotter</h2>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>成交记录</h2>
           </div>
           <table className="data">
             <thead>
               <tr>
-                <th>Time</th>
-                <th>Side</th>
-                <th>Market</th>
-                <th>Fill</th>
+                <th>时间</th>
+                <th>方向</th>
+                <th>市场</th>
+                <th>成交</th>
               </tr>
             </thead>
             <tbody>
               {(data?.account.orders ?? []).slice(0, 30).map((o) => (
                 <tr key={o.id}>
-                  <td>{new Date(o.createdAt).toLocaleString("en-SG", { timeZone: "Asia/Singapore" })}</td>
+                  <td>{new Date(o.createdAt).toLocaleString("zh-CN", { timeZone: "Asia/Singapore" })}</td>
                   <td>
-                    {o.side}
-                    <div className="muted">{o.source}</div>
+                    {o.side === "BUY" ? "买入" : o.side === "SELL" ? "卖出" : o.side}
+                    <div className="muted">{SOURCE_LABEL[o.source ?? ""] ?? o.source}</div>
                   </td>
                   <td style={{ maxWidth: 220, whiteSpace: "normal" }}>
                     {o.question}
@@ -172,7 +178,7 @@ export default function PaperPage() {
               ))}
             </tbody>
           </table>
-          {!data?.account.orders.length ? <div className="empty">No fills yet.</div> : null}
+          {!data?.account.orders.length ? <div className="empty">暂无成交。</div> : null}
         </section>
       </div>
     </main>

@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = req.nextUrl;
     const tokenId = searchParams.get("tokenId");
     if (!tokenId) {
-      return NextResponse.json({ error: "tokenId required" }, { status: 400 });
+      return NextResponse.json({ error: "需要 tokenId" }, { status: 400 });
     }
 
     const interval = searchParams.get("interval") ?? "1w";
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ history });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load prices" },
+      { error: error instanceof Error ? error.message : "价格加载失败" },
       { status: 502 },
     );
   }

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ markets });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load markets" },
+      { error: error instanceof Error ? error.message : "市场加载失败" },
       { status: 502 },
     );
   }

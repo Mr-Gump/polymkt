@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ follow });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Follow failed" },
+      { error: error instanceof Error ? error.message : "关注失败" },
       { status: 400 },
     );
   }

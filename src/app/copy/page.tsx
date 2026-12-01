@@ -45,12 +45,12 @@ export default function CopyPage() {
           body: JSON.stringify({ address, scale: Number(scale) }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed");
+        if (!res.ok) throw new Error(data.error || "添加失败");
         setAddress("");
         setFollows((await (await fetch("/api/copy/follows")).json()).follows ?? []);
-        setMessage("Wallet added to watchlist");
+        setMessage("已加入观察列表");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed");
+        setError(err instanceof Error ? err.message : "添加失败");
       }
     });
   };
@@ -73,11 +73,11 @@ export default function CopyPage() {
       try {
         const res = await fetch("/api/copy/sync", { method: "POST" });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Sync failed");
+        if (!res.ok) throw new Error(data.error || "同步失败");
         setFollows(data.follows ?? []);
-        setMessage(`Mirrored ${data.mirrored?.length ?? 0} trade(s)${data.errors?.length ? ` · ${data.errors.length} skip(s)` : ""}`);
+        setMessage(`已镜像 ${data.mirrored?.length ?? 0} 笔成交${data.errors?.length ? ` · 跳过 ${data.errors.length} 笔` : ""}`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Sync failed");
+        setError(err instanceof Error ? err.message : "同步失败");
       }
     });
   };
@@ -86,15 +86,15 @@ export default function CopyPage() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h1>Copy desk</h1>
-          <p>Follow wallets and mirror recent fills into the paper book at a configurable scale.</p>
+          <h1>跟单</h1>
+          <p>关注钱包，并按设定比例把他们的近期成交镜像到模拟盘。</p>
         </div>
         <div className="toolbar">
           <Link href="/traders" className="btn btn-ghost">
-            Find traders
+            找交易者
           </Link>
           <button className="btn btn-accent" type="button" onClick={sync} disabled={pending}>
-            {pending ? "Working…" : "Sync now"}
+            {pending ? "处理中…" : "立即同步"}
           </button>
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function CopyPage() {
           <input
             className="input"
             style={{ flex: 1, minWidth: 260 }}
-            placeholder="0x wallet to follow"
+            placeholder="要关注的 0x 钱包"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
           />
@@ -113,14 +113,14 @@ export default function CopyPage() {
             style={{ width: 110 }}
             value={scale}
             onChange={(e) => setScale(e.target.value)}
-            title="Scale"
+            title="跟单比例"
           />
           <button className="btn btn-primary" type="button" onClick={add} disabled={pending}>
-            Follow
+            关注
           </button>
         </div>
         <p className="muted" style={{ margin: "0.7rem 0 0" }}>
-          Scale 0.1 means paper size = 10% of the observed trade size. Sync is manual in v0.
+          比例 0.1 表示模拟仓位 = 观察到成交量的 10%。当前版本需手动点击同步。
         </p>
       </section>
 
@@ -131,10 +131,10 @@ export default function CopyPage() {
         <table className="data">
           <thead>
             <tr>
-              <th>Wallet</th>
-              <th>Scale</th>
-              <th>Mirrored</th>
-              <th>Last sync</th>
+              <th>钱包</th>
+              <th>比例</th>
+              <th>已镜像</th>
+              <th>上次同步</th>
               <th></th>
             </tr>
           </thead>
@@ -151,19 +151,19 @@ export default function CopyPage() {
                 <td>{f.mirroredCount}</td>
                 <td>
                   {f.lastSyncedAt
-                    ? new Date(f.lastSyncedAt).toLocaleString("en-SG", { timeZone: "Asia/Singapore" })
+                    ? new Date(f.lastSyncedAt).toLocaleString("zh-CN", { timeZone: "Asia/Singapore" })
                     : "—"}
                 </td>
                 <td>
                   <button className="btn btn-ghost" type="button" style={{ padding: "0.35rem 0.7rem" }} onClick={() => remove(f.id)}>
-                    Remove
+                    移除
                   </button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!follows.length ? <div className="empty">No follows yet. Add a wallet or follow from trader research.</div> : null}
+        {!follows.length ? <div className="empty">还没有关注。添加钱包，或从「交易者」页一键关注。</div> : null}
       </div>
     </main>
   );

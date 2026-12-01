@@ -38,10 +38,10 @@ export default function MarketsPage() {
       try {
         const res = await fetch(`/api/markets?limit=36&q=${encodeURIComponent(query)}`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed");
+        if (!res.ok) throw new Error(data.error || "加载失败");
         setMarkets(data.markets ?? []);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load markets");
+        setError(err instanceof Error ? err.message : "市场加载失败");
       }
     });
   };
@@ -52,7 +52,7 @@ export default function MarketsPage() {
     try {
       const res = await fetch(`/api/markets/${market.id}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed");
+      if (!res.ok) throw new Error(data.error || "加载失败");
       setSelected(data.market);
       setBooks(
         (data.books ?? []).map((b: BookSide) => ({
@@ -62,7 +62,7 @@ export default function MarketsPage() {
         })),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to open market");
+      setError(err instanceof Error ? err.message : "打开市场失败");
     }
   };
 
@@ -84,10 +84,10 @@ export default function MarketsPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Order failed");
-      setMessage(`${side} ${size} @ ${book.mid?.toFixed(3)} filled in paper book`);
+      if (!res.ok) throw new Error(data.error || "下单失败");
+      setMessage(`模拟盘已成交：${side === "BUY" ? "买入" : "卖出"} ${size} @ ${book.mid?.toFixed(3)}`);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Order failed");
+      setMessage(err instanceof Error ? err.message : "下单失败");
     }
   };
 
@@ -100,8 +100,8 @@ export default function MarketsPage() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h1>Markets</h1>
-          <p>Live discovery via Gamma. Open a market for mid prices and paper fills.</p>
+          <h1>市场</h1>
+          <p>通过 Gamma 发现实时市场，查看中间价并直接下模拟单。</p>
         </div>
         <form
           className="toolbar"
@@ -112,12 +112,12 @@ export default function MarketsPage() {
         >
           <input
             className="input"
-            placeholder="Filter loaded markets…"
+            placeholder="筛选已加载的市场…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
           <button className="btn btn-primary" type="submit" disabled={pending}>
-            {pending ? "Loading…" : "Refresh"}
+            {pending ? "加载中…" : "刷新"}
           </button>
         </form>
       </div>
@@ -136,8 +136,8 @@ export default function MarketsPage() {
                 onClick={() => openMarket(m)}
               >
                 <div className="meta">
-                  <span className="chip">{formatCompact(m.volume24hr)} 24h</span>
-                  <span>Liq {formatCompact(m.liquidity)}</span>
+                  <span className="chip">{formatCompact(m.volume24hr)} 24小时</span>
+                  <span>流动性 {formatCompact(m.liquidity)}</span>
                 </div>
                 <h3>{m.question}</h3>
                 <div className="odds">
@@ -156,7 +156,7 @@ export default function MarketsPage() {
           {selected ? (
             <>
               <div>
-                <div className="brand__tag">Selected</div>
+                <div className="brand__tag">当前市场</div>
                 <h2 style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.03em", margin: "0.35rem 0" }}>
                   {selected.question}
                 </h2>
@@ -167,7 +167,7 @@ export default function MarketsPage() {
               </div>
 
               <label>
-                <span className="muted">Paper size (shares)</span>
+                <span className="muted">模拟下单数量（份）</span>
                 <input className="input" style={{ width: "100%", marginTop: 6 }} value={size} onChange={(e) => setSize(e.target.value)} />
               </label>
 
@@ -179,10 +179,10 @@ export default function MarketsPage() {
                   </div>
                   <div className="cta-row">
                     <button className="btn btn-accent" type="button" onClick={() => paperTrade("BUY", book)}>
-                      Buy
+                      买入
                     </button>
                     <button className="btn btn-ghost" type="button" onClick={() => paperTrade("SELL", book)}>
-                      Sell
+                      卖出
                     </button>
                   </div>
                 </div>
@@ -191,7 +191,7 @@ export default function MarketsPage() {
               {message ? <div className="muted">{message}</div> : null}
             </>
           ) : (
-            <div className="empty">Select a market to inspect prices and paper-trade.</div>
+            <div className="empty">选择一个市场查看价格并下模拟单。</div>
           )}
         </aside>
       </div>

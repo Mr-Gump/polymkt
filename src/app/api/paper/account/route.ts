@@ -31,5 +31,5 @@ export async function POST(req: NextRequest) {
     const account = resetPaperAccount(Number.isFinite(cash) && cash > 0 ? cash : 10_000);
     return NextResponse.json({ account });
   }
-  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  return NextResponse.json({ error: "未知操作" }, { status: 400 });
 }
