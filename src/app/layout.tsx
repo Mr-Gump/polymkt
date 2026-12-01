@@ -28,8 +28,8 @@ const ibm = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Polymkt 实验室",
-  description: "Polymarket 研究台：市场发现、交易者研究、策略回测、跟单与模拟交易。",
+  title: "Polymkt 研究台",
+  description: "Polymarket 只读研究台：观察台、优势扫描、信号账本、纸上执行与成本敏感验证。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

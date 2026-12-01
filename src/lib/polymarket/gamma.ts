@@ -27,6 +27,11 @@ export type NormalizedMarket = {
   closed: boolean;
   active: boolean;
   eventTitle?: string;
+  negRisk?: boolean;
+  feesEnabled?: boolean;
+  feeType?: string;
+  takerBaseFee?: number;
+  resolutionSource?: string;
 };
 
 function normalize(market: GammaMarket): NormalizedMarket {
@@ -47,6 +52,11 @@ function normalize(market: GammaMarket): NormalizedMarket {
     closed: Boolean(market.closed),
     active: market.active !== false,
     eventTitle: market.events?.[0]?.title,
+    negRisk: Boolean((market as { negRisk?: boolean }).negRisk),
+    feesEnabled: Boolean((market as { feesEnabled?: boolean }).feesEnabled),
+    feeType: (market as { feeType?: string }).feeType,
+    takerBaseFee: (market as { takerBaseFee?: number }).takerBaseFee,
+    resolutionSource: (market as { resolutionSource?: string }).resolutionSource,
   };
 }
 

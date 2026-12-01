@@ -30,6 +30,8 @@ export function runBacktest(input: {
   params?: Record<string, number>;
   startingCash?: number;
   positionSize?: number;
+  /** Extra execution friction in basis points applied adversely to fills */
+  frictionBps?: number;
 }): BacktestResult {
   const meta = getStrategy(input.strategyId);
   if (!meta) throw new Error("未知策略");
@@ -41,6 +43,7 @@ export function runBacktest(input: {
   const params = { ...defaults, ...(input.params ?? {}) };
   const startingCash = input.startingCash ?? 10_000;
   const targetNotional = input.positionSize ?? startingCash * 0.25;
+  const friction = Math.max(0, (input.frictionBps ?? 0) / 10_000);
 
   let cash = startingCash;
   let position = 0;
@@ -58,19 +61,21 @@ export function runBacktest(input: {
     const signal = signalAt(input.strategyId, input.history, i, params, state);
 
     if (signal === "BUY" && position <= 0 && cash > 0) {
+      const buyPrice = Math.min(0.999, point.p * (1 + friction));
       const spend = Math.min(cash, targetNotional);
-      const size = spend / point.p;
+      const size = spend / buyPrice;
       cash -= spend;
       position = size;
-      avgEntry = point.p;
-      trades.push({ t: point.t, side: "BUY", price: point.p, size, cash, position });
+      avgEntry = buyPrice;
+      trades.push({ t: point.t, side: "BUY", price: buyPrice, size, cash, position });
     } else if (signal === "SELL" && position > 0) {
-      const proceeds = position * point.p;
-      const pnl = (point.p - avgEntry) * position;
+      const sellPrice = Math.max(0.001, point.p * (1 - friction));
+      const proceeds = position * sellPrice;
+      const pnl = (sellPrice - avgEntry) * position;
       cash += proceeds;
       closed += 1;
       if (pnl > 0) wins += 1;
-      trades.push({ t: point.t, side: "SELL", price: point.p, size: position, cash, position: 0 });
+      trades.push({ t: point.t, side: "SELL", price: sellPrice, size: position, cash, position: 0 });
       position = 0;
       avgEntry = 0;
     }
