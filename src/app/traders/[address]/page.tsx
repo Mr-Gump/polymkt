@@ -42,11 +42,11 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
       try {
         const res = await fetch(`/api/traders/${address}`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed");
+        if (!res.ok) throw new Error(data.error || "加载失败");
         setPositions(data.positions ?? []);
         setActivity(data.activity ?? data.trades ?? []);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load trader");
+        setError(err instanceof Error ? err.message : "交易者加载失败");
       }
     })();
   }, [address]);
@@ -60,10 +60,10 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
         body: JSON.stringify({ address, scale: 0.1 }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Follow failed");
-      setFollowMsg("Added to copy watchlist");
+      if (!res.ok) throw new Error(data.error || "关注失败");
+      setFollowMsg("已加入跟单观察列表");
     } catch (err) {
-      setFollowMsg(err instanceof Error ? err.message : "Follow failed");
+      setFollowMsg(err instanceof Error ? err.message : "关注失败");
     }
   };
 
@@ -71,16 +71,16 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
     <main className="page">
       <div className="section-head">
         <div>
-          <div className="brand__tag">Trader research</div>
+          <div className="brand__tag">交易者研究</div>
           <h1 style={{ fontFamily: "var(--font-mono)", fontSize: "clamp(1.4rem, 3vw, 2rem)" }}>{shortAddress(address)}</h1>
           <p className="muted" style={{ wordBreak: "break-all" }}>{address}</p>
         </div>
         <div className="toolbar">
           <Link href="/traders" className="btn btn-ghost">
-            Back
+            返回
           </Link>
           <button className="btn btn-accent" type="button" onClick={follow}>
-            Follow in Copy
+            加入跟单
           </button>
         </div>
       </div>
@@ -91,16 +91,16 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
       <div className="split">
         <section className="panel table-wrap">
           <div className="panel-pad" style={{ borderBottom: "1px solid var(--line)" }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>Open positions</h2>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>当前持仓</h2>
           </div>
           <table className="data">
             <thead>
               <tr>
-                <th>Market</th>
-                <th>Size</th>
-                <th>Avg</th>
-                <th>Mark</th>
-                <th>PnL</th>
+                <th>市场</th>
+                <th>数量</th>
+                <th>均价</th>
+                <th>现价</th>
+                <th>盈亏</th>
               </tr>
             </thead>
             <tbody>
@@ -126,20 +126,20 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
               })}
             </tbody>
           </table>
-          {!positions.length ? <div className="empty">No open positions.</div> : null}
+          {!positions.length ? <div className="empty">暂无持仓。</div> : null}
         </section>
 
         <section className="panel table-wrap">
           <div className="panel-pad" style={{ borderBottom: "1px solid var(--line)" }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>Recent activity</h2>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>近期动态</h2>
           </div>
           <table className="data">
             <thead>
               <tr>
-                <th>When</th>
-                <th>Action</th>
-                <th>Market</th>
-                <th>Notional</th>
+                <th>时间</th>
+                <th>操作</th>
+                <th>市场</th>
+                <th>名义金额</th>
               </tr>
             </thead>
             <tbody>
@@ -147,7 +147,7 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
                 <tr key={i}>
                   <td>
                     {a.timestamp
-                      ? new Date(a.timestamp * 1000).toLocaleString("en-SG", { timeZone: "Asia/Singapore" })
+                      ? new Date(a.timestamp * 1000).toLocaleString("zh-CN", { timeZone: "Asia/Singapore" })
                       : "—"}
                   </td>
                   <td>
@@ -162,7 +162,7 @@ export default function TraderDetailPage({ params }: { params: Promise<{ address
               ))}
             </tbody>
           </table>
-          {!activity.length ? <div className="empty">No recent activity.</div> : null}
+          {!activity.length ? <div className="empty">暂无近期动态。</div> : null}
         </section>
       </div>
     </main>

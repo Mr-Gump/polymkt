@@ -3,28 +3,28 @@ import Link from "next/link";
 const MODULES = [
   {
     href: "/markets",
-    title: "Markets",
-    body: "Browse live Polymarket events, odds and liquidity from Gamma + CLOB.",
+    title: "市场",
+    body: "浏览 Polymarket 实时事件、赔率与流动性（Gamma + CLOB）。",
   },
   {
     href: "/traders",
-    title: "Traders",
-    body: "Inspect the leaderboard, open books and recent fills for any wallet.",
+    title: "交易者",
+    body: "查看排行榜、任意钱包的持仓与近期成交。",
   },
   {
     href: "/backtest",
-    title: "Backtest",
-    body: "Replay price history with mean-reversion, momentum and dip strategies.",
+    title: "回测",
+    body: "用均值回归、动量、抄底等策略回放价格历史。",
   },
   {
     href: "/paper",
-    title: "Paper",
-    body: "Run a simulated USDC book filled at mid — no real capital at risk.",
+    title: "模拟盘",
+    body: "按中间价成交的模拟 USDC 账户，不占用真实资金。",
   },
   {
     href: "/copy",
-    title: "Copy",
-    body: "Follow wallets and mirror their trades into the paper portfolio.",
+    title: "跟单",
+    body: "关注钱包，并把他们的成交镜像到模拟盘。",
   },
 ];
 
@@ -32,20 +32,20 @@ export default function HomePage() {
   return (
     <main className="page">
       <section className="hero">
-        <p className="brand__tag rise">Prediction desk</p>
+        <p className="brand__tag rise">预测市场研究台</p>
         <h1 className="hero__brand rise rise-delay-1">
-          Polymkt <span>Lab</span>
+          Polymkt <span>实验室</span>
         </h1>
         <p className="hero__lede rise rise-delay-2">
-          Research Polymarket edges end-to-end: discover markets, study top traders, backtest
-          strategies, and practice with paper and copy flows before going live.
+          端到端研究 Polymarket 交易机会：发现市场、研究顶级交易者、回测策略，
+          并用模拟盘与跟单流程先练习，再考虑实盘。
         </p>
         <div className="cta-row rise rise-delay-2">
           <Link href="/markets" className="btn btn-accent">
-            Open markets
+            打开市场
           </Link>
           <Link href="/traders" className="btn btn-ghost">
-            Study traders
+            研究交易者
           </Link>
         </div>
       </section>

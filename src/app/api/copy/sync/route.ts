@@ -35,14 +35,14 @@ export async function POST() {
         try {
           const { order } = placePaperOrder({
             marketId: trade.condition_id ?? "",
-            question: trade.title ?? "Copied trade",
+            question: trade.title ?? "跟单成交",
             tokenId,
             outcome: trade.outcome ?? "Yes",
             side: side as "BUY" | "SELL",
             size,
             price,
             source: "copy",
-            note: `Mirror ${follow.label || follow.address.slice(0, 8)}`,
+            note: `镜像 ${follow.label || follow.address.slice(0, 8)}`,
           });
           mirrored.push({
             followId: follow.id,

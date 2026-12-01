@@ -9,7 +9,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
     const { id } = await ctx.params;
     const market = await getMarketById(id);
     if (!market) {
-      return NextResponse.json({ error: "Market not found" }, { status: 404 });
+      return NextResponse.json({ error: "未找到市场" }, { status: 404 });
     }
 
     const books = await Promise.all(
@@ -36,7 +36,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ market, books });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load market" },
+      { error: error instanceof Error ? error.message : "市场加载失败" },
       { status: 502 },
     );
   }

@@ -14,35 +14,35 @@ export type Signal = "BUY" | "SELL" | "HOLD";
 export const STRATEGIES: StrategyMeta[] = [
   {
     id: "mean_reversion",
-    name: "Mean Reversion",
-    description: "Buy when price is below the rolling mean by a threshold; sell when above.",
+    name: "均值回归",
+    description: "价格低于滚动均值达到阈值时买入，高于均值时卖出。",
     params: {
-      window: { label: "Window", default: 20, min: 5, max: 120, step: 1 },
-      entryZ: { label: "Entry deviation", default: 0.04, min: 0.01, max: 0.3, step: 0.01 },
+      window: { label: "窗口长度", default: 20, min: 5, max: 120, step: 1 },
+      entryZ: { label: "偏离阈值", default: 0.04, min: 0.01, max: 0.3, step: 0.01 },
     },
   },
   {
     id: "momentum",
-    name: "Momentum",
-    description: "Buy after sustained upside; exit on reverse move.",
+    name: "动量",
+    description: "价格持续上行后买入，反向下跌后卖出。",
     params: {
-      lookback: { label: "Lookback", default: 12, min: 3, max: 60, step: 1 },
-      threshold: { label: "Move threshold", default: 0.03, min: 0.005, max: 0.2, step: 0.005 },
+      lookback: { label: "回看周期", default: 12, min: 3, max: 60, step: 1 },
+      threshold: { label: "变动阈值", default: 0.03, min: 0.005, max: 0.2, step: 0.005 },
     },
   },
   {
     id: "buy_dip",
-    name: "Buy the Dip",
-    description: "Accumulate after a drawdown from the local high; take profit on rebound.",
+    name: "逢低买入",
+    description: "相对局部高点回撤后建仓，反弹达到止盈后平仓。",
     params: {
-      dip: { label: "Dip %", default: 0.08, min: 0.02, max: 0.4, step: 0.01 },
-      takeProfit: { label: "Take profit %", default: 0.06, min: 0.01, max: 0.5, step: 0.01 },
+      dip: { label: "回撤比例", default: 0.08, min: 0.02, max: 0.4, step: 0.01 },
+      takeProfit: { label: "止盈比例", default: 0.06, min: 0.01, max: 0.5, step: 0.01 },
     },
   },
   {
     id: "hold",
-    name: "Buy & Hold",
-    description: "Buy once at the start and hold to the end of the window.",
+    name: "买入持有",
+    description: "窗口起点买入，持有到结束。",
     params: {},
   },
 ];

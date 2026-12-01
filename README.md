@@ -12,6 +12,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+界面默认中文。
+
 ## Modules
 
 | Route | What it does |

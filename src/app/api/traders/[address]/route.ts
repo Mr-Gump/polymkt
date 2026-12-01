@@ -7,7 +7,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ address: s
   try {
     const { address } = await ctx.params;
     if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
-      return NextResponse.json({ error: "Invalid address" }, { status: 400 });
+      return NextResponse.json({ error: "无效地址" }, { status: 400 });
     }
 
     const [positions, activity, trades] = await Promise.all([
@@ -19,7 +19,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ address: s
     return NextResponse.json({ address, positions, activity, trades });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load trader" },
+      { error: error instanceof Error ? error.message : "交易者加载失败" },
       { status: 502 },
     );
   }

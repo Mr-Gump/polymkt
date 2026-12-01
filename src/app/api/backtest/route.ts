@@ -15,10 +15,10 @@ export async function POST(req: NextRequest) {
     const strategyId = body.strategyId as StrategyId;
     const tokenId = String(body.tokenId ?? "");
     if (!tokenId) {
-      return NextResponse.json({ error: "tokenId required" }, { status: 400 });
+      return NextResponse.json({ error: "需要 tokenId" }, { status: 400 });
     }
     if (!STRATEGIES.some((s) => s.id === strategyId)) {
-      return NextResponse.json({ error: "Unknown strategy" }, { status: 400 });
+      return NextResponse.json({ error: "未知策略" }, { status: 400 });
     }
 
     const interval = String(body.interval ?? "1w");
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (history.length < 5) {
-      return NextResponse.json({ error: "Not enough price history for this token" }, { status: 422 });
+      return NextResponse.json({ error: "该代币价格历史不足" }, { status: 422 });
     }
 
     const result = runBacktest({
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ result, points: history.length });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Backtest failed" },
+      { error: error instanceof Error ? error.message : "回测失败" },
       { status: 500 },
     );
   }

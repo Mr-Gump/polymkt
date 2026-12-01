@@ -27,10 +27,10 @@ export default function TradersPage() {
       try {
         const res = await fetch(`/api/traders/leaderboard?timePeriod=${timePeriod}&sortBy=${sortBy}&limit=40`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed");
+        if (!res.ok) throw new Error(data.error || "加载失败");
         setEntries(data.entries ?? []);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load leaderboard");
+        setError(err instanceof Error ? err.message : "排行榜加载失败");
       }
     });
   };
@@ -44,22 +44,22 @@ export default function TradersPage() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h1>Traders</h1>
-          <p>Leaderboard from Data API v2. Open any wallet for positions and activity.</p>
+          <h1>交易者</h1>
+          <p>来自 Data API v2 的排行榜。打开任意钱包查看持仓与动态。</p>
         </div>
         <div className="toolbar">
           <select className="select" value={timePeriod} onChange={(e) => setTimePeriod(e.target.value)}>
-            <option value="day">Day</option>
-            <option value="week">Week</option>
-            <option value="month">Month</option>
-            <option value="all">All</option>
+            <option value="day">日</option>
+            <option value="week">周</option>
+            <option value="month">月</option>
+            <option value="all">全部</option>
           </select>
           <select className="select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-            <option value="PNL">PnL</option>
-            <option value="VOLUME">Volume</option>
+            <option value="PNL">盈亏</option>
+            <option value="VOLUME">成交量</option>
           </select>
           <button className="btn btn-ghost" type="button" onClick={load} disabled={pending}>
-            {pending ? "Loading…" : "Refresh"}
+            {pending ? "加载中…" : "刷新"}
           </button>
         </div>
       </div>
@@ -72,19 +72,19 @@ export default function TradersPage() {
           if (/^0x[a-fA-F0-9]{40}$/.test(lookup.trim())) {
             window.location.href = `/traders/${lookup.trim()}`;
           } else {
-            setError("Enter a valid 0x wallet address");
+            setError("请输入有效的 0x 钱包地址");
           }
         }}
       >
         <input
           className="input"
           style={{ minWidth: 320, flex: 1 }}
-          placeholder="Lookup wallet 0x…"
+          placeholder="查询钱包 0x…"
           value={lookup}
           onChange={(e) => setLookup(e.target.value)}
         />
         <button className="btn btn-primary" type="submit">
-          Open trader
+          打开交易者
         </button>
       </form>
 
@@ -94,10 +94,10 @@ export default function TradersPage() {
         <table className="data">
           <thead>
             <tr>
-              <th>Rank</th>
-              <th>Trader</th>
-              <th>PnL</th>
-              <th>Volume</th>
+              <th>排名</th>
+              <th>交易者</th>
+              <th>盈亏</th>
+              <th>成交量</th>
               <th></th>
             </tr>
           </thead>
@@ -115,14 +115,14 @@ export default function TradersPage() {
                 <td>{formatCompact(e.volume)}</td>
                 <td>
                   <Link className="btn btn-ghost" href={`/traders/${e.user_id}`} style={{ padding: "0.35rem 0.7rem" }}>
-                    Research
+                    研究
                   </Link>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!entries.length && !pending ? <div className="empty">No leaderboard rows.</div> : null}
+        {!entries.length && !pending ? <div className="empty">暂无排行榜数据。</div> : null}
       </div>
     </main>
   );

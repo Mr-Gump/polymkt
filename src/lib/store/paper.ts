@@ -81,10 +81,10 @@ export function placePaperOrder(input: {
   const price = Number(input.price);
 
   if (!Number.isFinite(size) || size <= 0) {
-    throw new Error("Invalid size");
+    throw new Error("数量无效");
   }
   if (!Number.isFinite(price) || price <= 0 || price >= 1) {
-    throw new Error("Invalid price");
+    throw new Error("价格无效");
   }
 
   const notional = size * price;
@@ -92,7 +92,7 @@ export function placePaperOrder(input: {
 
   if (input.side === "BUY") {
     if (notional > account.cash + 1e-9) {
-      throw new Error("Insufficient paper cash");
+      throw new Error("模拟现金不足");
     }
     account.cash -= notional;
     if (existing) {
@@ -112,7 +112,7 @@ export function placePaperOrder(input: {
     }
   } else {
     if (!existing || existing.size < size - 1e-9) {
-      throw new Error("Insufficient position to sell");
+      throw new Error("可卖持仓不足");
     }
     const realized = (price - existing.avgPrice) * size;
     existing.realizedPnl += realized;

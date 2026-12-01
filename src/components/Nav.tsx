@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/markets", label: "Markets" },
-  { href: "/traders", label: "Traders" },
-  { href: "/paper", label: "Paper" },
-  { href: "/backtest", label: "Backtest" },
-  { href: "/copy", label: "Copy" },
+  { href: "/markets", label: "市场" },
+  { href: "/traders", label: "交易者" },
+  { href: "/paper", label: "模拟盘" },
+  { href: "/backtest", label: "回测" },
+  { href: "/copy", label: "跟单" },
 ];
 
 export function Nav() {
@@ -20,9 +20,9 @@ export function Nav() {
         <Link href="/" className="brand">
           <span className="brand__mark" aria-hidden />
           <span className="brand__name">Polymkt</span>
-          <span className="brand__tag">Lab</span>
+          <span className="brand__tag">实验室</span>
         </Link>
-        <nav className="nav-links" aria-label="Primary">
+        <nav className="nav-links" aria-label="主导航">
           {LINKS.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (

@@ -34,7 +34,7 @@ export function addFollow(input: { address: string; label?: string; scale?: numb
   const state = load();
   const address = input.address.trim().toLowerCase();
   if (!/^0x[a-f0-9]{40}$/.test(address)) {
-    throw new Error("Invalid wallet address");
+    throw new Error("无效的钱包地址");
   }
   const existing = state.follows.find((f) => f.address === address);
   if (existing) {
@@ -67,7 +67,7 @@ export function removeFollow(id: string): void {
 export function updateFollow(id: string, patch: Partial<Pick<CopyFollow, "enabled" | "scale" | "label" | "lastSyncedAt" | "lastTradeTs" | "mirroredCount">>): CopyFollow {
   const state = load();
   const follow = state.follows.find((f) => f.id === id);
-  if (!follow) throw new Error("Follow not found");
+  if (!follow) throw new Error("未找到关注项");
   Object.assign(follow, patch);
   save(state);
   return follow;

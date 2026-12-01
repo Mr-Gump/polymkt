@@ -16,7 +16,7 @@ export function Sparkline({
   valueKey?: "equity" | "price" | "p";
 }) {
   if (!points.length) {
-    return <div className="sparkline empty">No series</div>;
+    return <div className="sparkline empty">暂无数据</div>;
   }
 
   const values = points.map((p) => Number(p[valueKey] ?? p.p ?? p.price ?? 0));

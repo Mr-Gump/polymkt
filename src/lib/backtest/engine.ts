@@ -32,8 +32,8 @@ export function runBacktest(input: {
   positionSize?: number;
 }): BacktestResult {
   const meta = getStrategy(input.strategyId);
-  if (!meta) throw new Error("Unknown strategy");
-  if (!input.history.length) throw new Error("No price history");
+  if (!meta) throw new Error("未知策略");
+  if (!input.history.length) throw new Error("没有价格历史");
 
   const defaults = Object.fromEntries(
     Object.entries(meta.params).map(([k, v]) => [k, v.default]),

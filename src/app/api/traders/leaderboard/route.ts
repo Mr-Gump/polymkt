@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(result);
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load leaderboard" },
+      { error: error instanceof Error ? error.message : "排行榜加载失败" },
       { status: 502 },
     );
   }
