@@ -33,16 +33,20 @@ export async function POST() {
         if (!tokenId) continue;
 
         try {
+          // Apply a small adverse slippage to represent observation delay (teaching default ~30s)
+          const slip = 0.002;
+          const slipped =
+            side === "BUY" ? Math.min(0.999, price * (1 + slip)) : Math.max(0.001, price * (1 - slip));
           const { order } = placePaperOrder({
             marketId: trade.condition_id ?? "",
-            question: trade.title ?? "跟单成交",
+            question: trade.title ?? "观察镜像成交",
             tokenId,
             outcome: trade.outcome ?? "Yes",
             side: side as "BUY" | "SELL",
             size,
-            price,
+            price: slipped,
             source: "copy",
-            note: `镜像 ${follow.label || follow.address.slice(0, 8)}`,
+            note: `观察镜像 ${follow.label || follow.address.slice(0, 8)}（含延迟滑点假设）`,
           });
           mirrored.push({
             followId: follow.id,

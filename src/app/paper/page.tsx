@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
 import { Stat } from "@/components/Stat";
 import { formatPct, formatUsd } from "@/lib/format";
 
@@ -17,6 +18,7 @@ type AccountPayload = {
       size: number;
       price: number;
       source?: string;
+      note?: string;
     }>;
   };
   mtm: {
@@ -35,12 +37,6 @@ type AccountPayload = {
   };
   liveTradingReady: boolean;
   wallet: string | null;
-};
-
-const SOURCE_LABEL: Record<string, string> = {
-  manual: "手动",
-  copy: "跟单",
-  backtest: "回测",
 };
 
 export default function PaperPage() {
@@ -85,20 +81,16 @@ export default function PaperPage() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h1>模拟盘</h1>
+          <h1>纸上执行</h1>
           <p>
-            按 CLOB 中间价成交的模拟账户。实盘凭证状态：
-            {data?.liveTradingReady ? "已就绪" : "尚未完整配置"}
-            {data?.wallet ? `（${data.wallet.slice(0, 6)}…）` : ""}。
+            立即买入按 ask、卖出按 bid，并计入教学费用；可在观察台下单时加延迟滑点。
+            实盘凭证：{data?.liveTradingReady ? "已就绪" : "研究阶段无需私钥"}。
           </p>
         </div>
         <div className="toolbar">
-          <button className="btn btn-ghost" type="button" onClick={load} disabled={pending}>
-            刷新
-          </button>
-          <button className="btn btn-primary" type="button" onClick={reset} disabled={pending}>
-            重置为 $10k
-          </button>
+          <Link href="/observe" className="btn btn-accent">从观察台下单</Link>
+          <button className="btn btn-ghost" type="button" onClick={load} disabled={pending}>刷新</button>
+          <button className="btn btn-primary" type="button" onClick={reset} disabled={pending}>重置 $10k</button>
         </div>
       </div>
 
@@ -122,7 +114,7 @@ export default function PaperPage() {
                 <th>市场</th>
                 <th>数量</th>
                 <th>均价</th>
-                <th>现价</th>
+                <th>标记</th>
                 <th>市值</th>
                 <th>浮动盈亏</th>
               </tr>
@@ -143,12 +135,12 @@ export default function PaperPage() {
               ))}
             </tbody>
           </table>
-          {!data?.mtm.positions.length ? <div className="empty">空仓。去「市场」页下模拟单。</div> : null}
+          {!data?.mtm.positions.length ? <div className="empty">空仓。在观察台用 ask/bid 下纸上单，并同步记入信号账本。</div> : null}
         </section>
 
         <section className="panel table-wrap">
           <div className="panel-pad" style={{ borderBottom: "1px solid var(--line)" }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>成交记录</h2>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)" }}>成交与费用备注</h2>
           </div>
           <table className="data">
             <thead>
@@ -156,20 +148,17 @@ export default function PaperPage() {
                 <th>时间</th>
                 <th>方向</th>
                 <th>市场</th>
-                <th>成交</th>
+                <th>有效价</th>
               </tr>
             </thead>
             <tbody>
               {(data?.account.orders ?? []).slice(0, 30).map((o) => (
                 <tr key={o.id}>
                   <td>{new Date(o.createdAt).toLocaleString("zh-CN", { timeZone: "Asia/Singapore" })}</td>
-                  <td>
-                    {o.side === "BUY" ? "买入" : o.side === "SELL" ? "卖出" : o.side}
-                    <div className="muted">{SOURCE_LABEL[o.source ?? ""] ?? o.source}</div>
-                  </td>
+                  <td>{o.side === "BUY" ? "买入" : "卖出"}</td>
                   <td style={{ maxWidth: 220, whiteSpace: "normal" }}>
                     {o.question}
-                    <div className="muted">{o.outcome}</div>
+                    <div className="muted">{o.note}</div>
                   </td>
                   <td>
                     {o.size.toFixed(1)} @ {formatUsd(o.price, 3)}

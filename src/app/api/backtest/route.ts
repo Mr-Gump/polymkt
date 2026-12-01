@@ -41,9 +41,14 @@ export async function POST(req: NextRequest) {
       params: body.params ?? {},
       startingCash: Number(body.startingCash ?? 10_000),
       positionSize: Number(body.positionSize ?? 2_500),
+      frictionBps: Number(body.frictionBps ?? 0),
     });
 
-    return NextResponse.json({ result, points: history.length });
+    return NextResponse.json({
+      result,
+      points: history.length,
+      caution: "历史序列多为成交/中间价近似，不等于可排队成交的 maker 收益复现。",
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "回测失败" },
