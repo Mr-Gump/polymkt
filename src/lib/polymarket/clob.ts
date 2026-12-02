@@ -8,19 +8,11 @@ async function clobGet<T>(path: string, params: Record<string, string | number |
     if (value === undefined) continue;
     url.searchParams.set(key, String(value));
   }
-  return fetchJson<T>(url, { timeoutMs: 10_000, revalidate: 15 });
+  return fetchJson<T>(url, { timeoutMs: 10_000, revalidate: 10 });
 }
 
 export async function getOrderBook(tokenId: string): Promise<OrderBook> {
   return clobGet<OrderBook>("/book", { token_id: tokenId });
-}
-
-export async function getPrice(tokenId: string, side: "BUY" | "SELL" = "BUY"): Promise<number> {
-  const data = await clobGet<{ price: string | number }>("/price", {
-    token_id: tokenId,
-    side,
-  });
-  return Number(data.price);
 }
 
 export async function getBestBidAsk(tokenId: string): Promise<{ bid: number | null; ask: number | null; mid: number | null }> {
@@ -42,31 +34,15 @@ export async function getBestBidAsk(tokenId: string): Promise<{ bid: number | nu
   }
 }
 
-export async function getMidPrice(tokenId: string): Promise<number | null> {
-  const quote = await getBestBidAsk(tokenId);
-  if (quote.mid != null) return quote.mid;
-  try {
-    const [bid, ask] = await Promise.all([getPrice(tokenId, "BUY"), getPrice(tokenId, "SELL")]);
-    if (!Number.isFinite(bid) || !Number.isFinite(ask)) return null;
-    return (bid + ask) / 2;
-  } catch {
-    return null;
-  }
-}
-
 export async function getPricesHistory(params: {
   tokenId: string;
   interval?: string;
   fidelity?: number;
-  startTs?: number;
-  endTs?: number;
 }): Promise<PricePoint[]> {
   const data = await clobGet<{ history: PricePoint[] }>("/prices-history", {
     market: params.tokenId,
-    interval: params.interval,
+    interval: params.interval ?? "1d",
     fidelity: params.fidelity ?? 60,
-    startTs: params.startTs,
-    endTs: params.endTs,
   });
   return data.history ?? [];
 }
