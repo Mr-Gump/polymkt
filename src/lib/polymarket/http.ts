@@ -1,6 +1,6 @@
 export class HttpTimeoutError extends Error {
   constructor(url: string, ms: number) {
-    super(`请求超时 ${ms}ms: ${url}`);
+    super(`Request timed out after ${ms}ms: ${url}`);
     this.name = "HttpTimeoutError";
   }
 }
@@ -20,13 +20,14 @@ export async function fetchJson<T>(
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        "User-Agent": "PolymktResearchDesk/0.1",
+        "User-Agent": "Polymkt/1.0",
         ...(init.headers ?? {}),
       },
       next: revalidate !== undefined ? { revalidate } : undefined,
     });
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ${String(url)}`);
+      const body = await res.text().catch(() => "");
+      throw new Error(`HTTP ${res.status} ${String(url)}${body ? `: ${body.slice(0, 200)}` : ""}`);
     }
     return (await res.json()) as T;
   } catch (error) {

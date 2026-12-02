@@ -1,6 +1,7 @@
 export const GAMMA_API = "https://gamma-api.polymarket.com";
 export const CLOB_API = "https://clob.polymarket.com";
 export const DATA_API = "https://data-api.polymarket.com/v2";
+export const CHAIN_ID = 137;
 
 export type PolymarketCredentials = {
   apiKey?: string;
@@ -10,7 +11,9 @@ export type PolymarketCredentials = {
   builderKey?: string;
   builderAddress?: string;
   builderSecret?: string;
+  privateKey?: string;
   canSignL2: boolean;
+  canTrade: boolean;
 };
 
 export function getCredentials(): PolymarketCredentials {
@@ -21,7 +24,9 @@ export function getCredentials(): PolymarketCredentials {
   const builderKey = process.env.POLYMARKET_BUILDER_KEY;
   const builderAddress = process.env.POLYMARKET_BUILDER_ADDRESS;
   const builderSecret = process.env.POLYMARKET_BUILDER_SECRET;
+  const privateKey = process.env.POLYMARKET_PRIVATE_KEY;
 
+  const canSignL2 = Boolean(apiKey && address && apiSecret && apiPassphrase);
   return {
     apiKey,
     address,
@@ -30,7 +35,9 @@ export function getCredentials(): PolymarketCredentials {
     builderKey,
     builderAddress,
     builderSecret,
-    canSignL2: Boolean(apiKey && address && apiSecret && apiPassphrase),
+    privateKey,
+    canSignL2,
+    canTrade: canSignL2 && Boolean(privateKey),
   };
 }
 

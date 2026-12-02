@@ -26,7 +26,39 @@ export type GammaMarket = {
   spread?: number;
   oneDayPriceChange?: number;
   groupItemTitle?: string;
+  orderPriceMinTickSize?: number;
+  orderMinSize?: number;
+  enableOrderBook?: boolean;
+  negRisk?: boolean;
   events?: Array<{ id: string; title: string; slug: string }>;
+};
+
+export type GammaTag = {
+  id?: string;
+  label?: string;
+  slug?: string;
+};
+
+export type GammaEvent = {
+  id: string;
+  title: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  icon?: string;
+  endDate?: string;
+  startDate?: string;
+  volume?: number;
+  volume24hr?: number;
+  liquidity?: number;
+  active?: boolean;
+  closed?: boolean;
+  featured?: boolean;
+  new?: boolean;
+  negRisk?: boolean;
+  commentCount?: number;
+  markets?: GammaMarket[];
+  tags?: GammaTag[];
 };
 
 export type OrderLevel = { price: string; size: string };
@@ -44,17 +76,6 @@ export type OrderBook = {
 };
 
 export type PricePoint = { t: number; p: number };
-
-export type LeaderboardEntry = {
-  rank: number;
-  user_id: string;
-  pnl: number;
-  volume: number;
-  user_name?: string;
-  profile_image?: string;
-  x_username?: string;
-  verified?: boolean;
-};
 
 export type Position = {
   proxy_wallet?: string;
@@ -96,4 +117,18 @@ export type ActivityItem = {
   transaction_hash?: string;
   token_id?: string;
   asset?: string;
+};
+
+export type OpenOrder = {
+  id?: string;
+  orderID?: string;
+  asset_id?: string;
+  market?: string;
+  side?: string;
+  price?: string | number;
+  original_size?: string | number;
+  size_matched?: string | number;
+  status?: string;
+  outcome?: string;
+  created_at?: number | string;
 };

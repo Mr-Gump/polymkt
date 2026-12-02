@@ -5,29 +5,19 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = req.nextUrl;
-    const tokenId = searchParams.get("tokenId");
+    const tokenId = req.nextUrl.searchParams.get("token_id");
     if (!tokenId) {
-      return NextResponse.json({ error: "需要 tokenId" }, { status: 400 });
+      return NextResponse.json({ error: "token_id required" }, { status: 400 });
     }
-
-    const interval = searchParams.get("interval") ?? "1w";
-    const fidelity = Number(searchParams.get("fidelity") ?? 60);
-    const startTs = searchParams.get("startTs");
-    const endTs = searchParams.get("endTs");
-
     const history = await getPricesHistory({
       tokenId,
-      interval: startTs || endTs ? undefined : interval,
-      fidelity,
-      startTs: startTs ? Number(startTs) : undefined,
-      endTs: endTs ? Number(endTs) : undefined,
+      interval: req.nextUrl.searchParams.get("interval") ?? "1d",
+      fidelity: Number(req.nextUrl.searchParams.get("fidelity") ?? 60),
     });
-
     return NextResponse.json({ history });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "价格加载失败" },
+      { error: error instanceof Error ? error.message : "Failed to load prices", history: [] },
       { status: 502 },
     );
   }

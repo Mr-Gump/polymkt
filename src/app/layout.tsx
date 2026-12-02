@@ -1,43 +1,33 @@
 import type { Metadata } from "next";
-import { Syne, Manrope, IBM_Plex_Mono, Noto_Sans_SC } from "next/font/google";
-import { Nav } from "@/components/Nav";
+import { Inter, Geist_Mono } from "next/font/google";
+import { Header } from "@/components/Header";
+import { getTradingStatus } from "@/lib/polymarket/trading";
 import "./globals.css";
 
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const noto = Noto_Sans_SC({
-  variable: "--font-noto",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
-
-const ibm = IBM_Plex_Mono({
-  variable: "--font-ibm",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Polymkt 研究台",
-  description: "Polymarket 只读研究台：观察台、优势扫描、信号账本、纸上执行与成本敏感验证。",
+  title: "Polymarket",
+  description: "The world’s largest prediction market.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const status = getTradingStatus();
   return (
-    <html lang="zh-CN">
-      <body className={`${syne.variable} ${manrope.variable} ${noto.variable} ${ibm.variable} antialiased`}>
+    <html lang="en">
+      <body className={`${inter.variable} ${geistMono.variable} antialiased`}>
         <div className="shell">
-          <Nav />
+          <Header addressLabel={status.address} />
           {children}
         </div>
       </body>
